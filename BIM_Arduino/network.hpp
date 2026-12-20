@@ -35,32 +35,220 @@ void Network::connect(void) {
     }
     if(anySSID) {
         if(!global.apMode) WiFi.disconnect();
-        WiFi.hostname("BIM32");
+        WiFi.hostname("BIM-" + WiFi.macAddress());
+        //if(WiFi.status() != WL_CONNECTED) {
+        //    unsigned int numberOfNetworks = WiFi.scanNetworks();
+        //    int knownNetwork = -1;
+        //    for(int i=0; i<numberOfNetworks; i++) {
+        //        for(int k=0; k<NETWORKS; k++) {
+        //            if(WiFi.SSID(i) == config.network_ssid(k)) {
+        //                knownNetwork = k;
+        //                break;
+        //            }
+        //        }
+        //    }
+        //    if(knownNetwork >= 0) {
+        //        Serial.print("Connecting to "); Serial.println(config.network_ssid(knownNetwork));
+        //        _connecting(knownNetwork);
+        //    }
+        //    else {
+        //        Serial.println("No known networks found");
+        //        Serial.println("Trying to connect to network 1 in case it's a hidden network");
+        //        _connecting(0);
+        //        if(!global.networkConnected) {
+        //          Serial.println("Connection failed, run Access Point");
+        //          runAccessPoint();
+        //        } 
+        //    }
+        //}
+/////////////////////////////////////////////////////////////////////////   1
         if(WiFi.status() != WL_CONNECTED) {
-            unsigned int numberOfNetworks = WiFi.scanNetworks();
-            int knownNetwork = -1;
-            for(int i=0; i<numberOfNetworks; i++) {
-                for(int k=0; k<NETWORKS; k++) {
-                    if(WiFi.SSID(i) == config.network_ssid(k)) {
-                        knownNetwork = k;
-                        break;
-                    }
+          unsigned int numberOfNetworks = WiFi.scanNetworks();
+          int bestNetworkIndex = -1;
+          int bestRSSI = -999; // очень маленькое начальное значение
+
+          for(int i=0; i<numberOfNetworks; i++) {
+            String ssid = WiFi.SSID(i);
+            int rssi = WiFi.RSSI(i);
+
+            for(int k=0; k<NETWORKS; k++) {
+              if(ssid == config.network_ssid(k)) {
+                Serial.printf("Found known network %s (RSSI: %d)\n", ssid.c_str(), rssi);
+                if(rssi > bestRSSI) {  // чем больше RSSI, тем сильнее сигнал
+                  bestRSSI = rssi;
+                  bestNetworkIndex = k;
                 }
+              }
             }
-            if(knownNetwork >= 0) {
-                Serial.print("Connecting to "); Serial.println(config.network_ssid(knownNetwork));
-                _connecting(knownNetwork);
+          }
+
+          if(bestNetworkIndex >= 0) {
+            Serial.printf("Connecting to best network: %s (RSSI: %d)\n", config.network_ssid(bestNetworkIndex), bestRSSI);
+            _connecting(bestNetworkIndex);
+          }
+          else {
+            Serial.println("No known networks found");
+            Serial.println("Trying to connect to network 1 in case it's hidden");
+            _connecting(0);
+
+            if(!global.networkConnected) {
+              Serial.println("Connection failed, run Access Point");
+              runAccessPoint();
             }
-            else {
-                Serial.println("No known networks found");
-                Serial.println("Trying to connect to network 1 in case it's a hidden network");
-                _connecting(0);
-                if(!global.networkConnected) {
-                  Serial.println("Connection failed, run Access Point");
-                  runAccessPoint();
-                } 
+          }
+        }
+
+/////////////////////////////////////////////////////////////////////////   2
+        if(WiFi.status() != WL_CONNECTED) {
+          int numberOfNetworks = WiFi.scanNetworks(false, true); // (async=false, show_hidden=true)
+          if(numberOfNetworks <= 0) {
+            Serial.println("No networks found");
+            runAccessPoint();
+            return;
+          }
+
+          // Создаем массив индексов 0..n-1
+          std::vector<int> indexes(numberOfNetworks);
+          for(int i=0; i<numberOfNetworks; i++) indexes[i] = i;
+
+          // Сортируем по силе сигнала (RSSI)
+          std::sort(indexes.begin(), indexes.end(), [](int a, int b) {
+            return WiFi.RSSI(a) > WiFi.RSSI(b);
+          });
+
+          // Ищем первую известную сеть из отсортированного списка
+          int bestNetworkIndex = -1;
+          for(int i:indexes) {
+            String ssid = WiFi.SSID(i);
+            for(int k=0; k<NETWORKS; k++) {
+              if(ssid == config.network_ssid(k)) {
+                bestNetworkIndex = k;
+                Serial.printf("Best known network: %s (RSSI: %d)\n", ssid.c_str(), WiFi.RSSI(i));
+                break;
+              }
+            }
+            if(bestNetworkIndex >= 0) break;
+          }
+
+          if(bestNetworkIndex >= 0) {
+            _connecting(bestNetworkIndex);
+          }
+          else {
+            Serial.println("No known networks found, trying default (0)");
+            _connecting(0);
+            if(!global.networkConnected) runAccessPoint();
+          }
+        }
+///////////////////////////////////////////////////////////////////////////////////
+        if(WiFi.status() != WL_CONNECTED) {
+          int numberOfNetworks = WiFi.scanNetworks(false, true); // сканируем все, включая скрытые
+    if (numberOfNetworks <= 0) {
+        Serial.println("No networks found");
+        runAccessPoint();
+        return;
+    }
+
+    // --- создаём массив индексов ---
+    int indexes[50]; // максимум 50 сетей, можно увеличить при необходимости
+    if (numberOfNetworks > 50) numberOfNetworks = 50;
+    for (int i = 0; i < numberOfNetworks; i++) indexes[i] = i;
+
+    // --- сортируем по RSSI (пузырьком) ---
+    for (int i = 0; i < numberOfNetworks - 1; i++) {
+        for (int j = 0; j < numberOfNetworks - i - 1; j++) {
+            if (WiFi.RSSI(indexes[j]) < WiFi.RSSI(indexes[j + 1])) {
+                int temp = indexes[j];
+                indexes[j] = indexes[j + 1];
+                indexes[j + 1] = temp;
             }
         }
+    }
+
+    // --- ищем первую известную сеть ---
+    int bestNetworkIndex = -1;
+    for (int n = 0; n < numberOfNetworks; n++) {
+        String ssid = WiFi.SSID(indexes[n]);
+        int rssi = WiFi.RSSI(indexes[n]);
+
+        for (int k = 0; k < NETWORKS; k++) {
+            if (ssid == config.network_ssid(k)) {
+                bestNetworkIndex = k;
+                Serial.printf("Best known network: %s (RSSI: %d)\n",
+                              ssid.c_str(), rssi);
+                break;
+            }
+        }
+        if (bestNetworkIndex >= 0) break;
+    }
+
+    // --- подключаемся ---
+    if (bestNetworkIndex >= 0) {
+        _connecting(bestNetworkIndex);
+    } else {
+        Serial.println("No known networks found, trying default (0)");
+        _connecting(0);
+        if (!global.networkConnected) runAccessPoint();
+    }
+}
+if (WiFi.status() != WL_CONNECTED) {
+    int numberOfNetworks = WiFi.scanNetworks(false, true); // сканируем все, включая скрытые
+    if (numberOfNetworks <= 0) {
+        Serial.println("No networks found");
+        runAccessPoint();
+        return;
+    }
+
+    // --- создаём массив индексов ---
+    int indexes[50]; // максимум 50 сетей, можно увеличить при необходимости
+    if (numberOfNetworks > 50) numberOfNetworks = 50;
+    for (int i = 0; i < numberOfNetworks; i++) indexes[i] = i;
+
+    // --- сортируем по RSSI (пузырьком) ---
+    for (int i = 0; i < numberOfNetworks - 1; i++) {
+        for (int j = 0; j < numberOfNetworks - i - 1; j++) {
+            if (WiFi.RSSI(indexes[j]) < WiFi.RSSI(indexes[j + 1])) {
+                int temp = indexes[j];
+                indexes[j] = indexes[j + 1];
+                indexes[j + 1] = temp;
+            }
+        }
+    }
+
+    // --- ищем первую известную сеть ---
+    int bestNetworkIndex = -1;
+    for (int n = 0; n < numberOfNetworks; n++) {
+        String ssid = WiFi.SSID(indexes[n]);
+        int rssi = WiFi.RSSI(indexes[n]);
+
+        for (int k = 0; k < NETWORKS; k++) {
+            if (ssid == config.network_ssid(k)) {
+                bestNetworkIndex = k;
+                Serial.printf("Best known network: %s (RSSI: %d)\n",
+                              ssid.c_str(), rssi);
+                break;
+            }
+        }
+        if (bestNetworkIndex >= 0) break;
+    }
+
+    // --- подключаемся ---
+    if (bestNetworkIndex >= 0) {
+        _connecting(bestNetworkIndex);
+    } else {
+        Serial.println("No known networks found, trying default (0)");
+        _connecting(0);
+        if (!global.networkConnected) runAccessPoint();
+    }
+}
+//////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
         if(WiFi.status() == WL_CONNECTED) {
             WiFi.setAutoConnect(true);
             WiFi.setAutoReconnect(true);

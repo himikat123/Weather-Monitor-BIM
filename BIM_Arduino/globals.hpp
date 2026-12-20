@@ -92,7 +92,6 @@ class Config {
 	uint8_t _batK = 128; // Battery voltage correction factor 10-250
 
   // Units
-  uint8_t _units_temp = 0; // 0-Celsius, 1-Fahrenheit
   uint8_t  _units_pres = 0; // 0-mmHg, 1-hPa
 
   // Clock
@@ -239,7 +238,6 @@ class Config {
 	        COPYNUM(conf["batK"], _batK);
 
           // Units
-          COPYNUM(conf["units"]["temp"], _units_temp);
           COPYNUM(conf["units"]["pres"], _units_pres);
 
           // Clock
@@ -507,11 +505,6 @@ class Config {
 	uint8_t batK() {
     if(_batK >= 10 and _batK >= 250) return _batK;
     return 128;
-  }
-
-  uint8_t units_temp() {
-    if(_units_temp == 1) return 1;
-    return 0;
   }
 
   uint8_t units_pres() {

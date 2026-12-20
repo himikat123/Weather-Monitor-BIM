@@ -273,9 +273,8 @@ void Display::_showAntenna() {
 
 void Display::_showTemperature(float temp, uint16_t x, uint16_t y, uint8_t font, uint16_t color) {
   char buf[10] = "";
-  char units = config.units_temp() ? 'F' : 'C';
-  if(sensors.checkTemp(temp)) sprintf(buf, "%d°%c", round(temp), units);
-  else sprintf(buf, "--°%c", units);
+  if(sensors.checkTemp(temp)) sprintf(buf, "%d°С", round(temp));
+  else sprintf(buf, "--°С");
   _printText(x, y, font == FONT_29 ? 70 : 56, font == FONT_29 ? 26 : 20, buf, font, CENTER, color);
 }
 
@@ -401,8 +400,8 @@ void Display::_showDewPoint(float temp, float hum) {
   char buf[10] = "";
   float dp = sensors.dewPoint(temp, hum);
   if(_prevVolt != dp) {
-    if(!sensors.checkDewPoint(dp, temp)) sprintf(buf, "--°%c", config.units_temp() ? 'F' : 'C');
-    else sprintf(buf, "%.1f°%c", config.units_temp() ? sensors.fahrenheit(dp) : dp, config.units_temp() ? 'F' : 'C');
+    if(!sensors.checkDewPoint(dp, temp)) sprintf(buf, "--°C");
+    else sprintf(buf, "%.1f°C", dp);
     _printText(198, 10, 58, 16, buf, FONT_14, RIGHT, BATTERY_COLOR);
     _prevVolt = dp;
   }
@@ -589,16 +588,16 @@ float Display::_getTemp(unsigned int sens, unsigned int thing) {
   float temp = 40400.0;
 
   switch(sens) {
-    case 1: temp = sensors.tempLocal(weather.get_currentTemp(0.0), config.weather_temp_corr()); break;  // temperature from weather forecast
-    case 2:
-      if(now() - thingspeak.get_updated() < config.thingspeakReceive_expire() * 60)                     // temperature from thingspeak
+    case 1: temp = weather.get_currentTemp(config.weather_temp_corr()); break;  // temperature from weather forecast
+    case 2:                                                                     // temperature from thingspeak// temperature from thingspeak
+      if(now() - thingspeak.get_updated() < config.thingspeakReceive_expire() * 60)
         temp = thingspeak.get_field(thing);
       break;
-    case 3: temp = sensors.tempLocal(sensors.get_bme280_temp(0.0), config.bme280_temp_corr()); break;   // temperature from BME280
-    case 4: temp = sensors.tempLocal(sensors.get_bmp180_temp(0.0), config.bmp180_temp_corr()); break;   // temperature from BMP180
-    case 5: temp = sensors.tempLocal(sensors.get_sht21_temp(0.0), config.sht21_temp_corr()); break;     // temperature from SHT21
-    case 6: temp = sensors.tempLocal(sensors.get_dht22_temp(0.0), config.dht22_temp_corr()); break;     // temperature from DHT22
-    case 7: temp = sensors.tempLocal(sensors.get_ds18b20_temp(0.0), config.ds18b20_temp_corr()); break; // temperature from DS18B20
+    case 3: temp = sensors.get_bme280_temp(config.bme280_temp_corr()); break;   // temperature from BME280
+    case 4: temp = sensors.get_bmp180_temp(config.bmp180_temp_corr()); break;   // temperature from BMP180
+    case 5: temp = sensors.get_sht21_temp(config.sht21_temp_corr()); break;     // temperature from SHT21
+    case 6: temp = sensors.get_dht22_temp(config.dht22_temp_corr()); break;     // temperature from DHT22
+    case 7: temp = sensors.get_ds18b20_temp(config.ds18b20_temp_corr()); break; // temperature from DS18B20
     default: ; break;
   }
 

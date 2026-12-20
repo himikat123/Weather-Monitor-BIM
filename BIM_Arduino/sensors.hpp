@@ -55,10 +55,6 @@ class Sensors {
     uint8_t get_bat_percent();
     uint8_t get_bat_level();
 
-    float fahrenheit(float temp);
-    float celsius(float temp);
-    float tempCorrVal(float t);
-    float tempLocal(float temp, float corr);
     float hPaToMM(float p);
     float mmToHPA(float p);
     float presCorrVal(float p);
@@ -155,7 +151,7 @@ void Sensors::read(void) {
  * Check if temperature is within the normal range
  */
 bool Sensors::checkTemp(float temp) {
-  return (temp >= -55.0 and temp <= 100.0);
+  return (temp >= -55.0 and temp <= 125.0);
 }
 
 /**
@@ -500,36 +496,6 @@ float Sensors::dewPoint(float temp, float hum) {
   }
 
   return dp;
-}
-
-/*
- * Сonvert Celsius to Fahrenheit
- */
-float Sensors::fahrenheit(float temp) {
-  return (temp * 9.0 / 5.0) + 32.0;
-}
-
-/*
- * Сonvert Fahrenheit to Celsius
- */
-float Sensors::celsius(float temp) {
-  return (temp - 32.0) * 5.0 / 9.0;
-}
-
-/*
- * Conversion of temperature correction value
- */
-float Sensors::tempCorrVal(float t) {
-  if(config.units_temp() == 1) return celsius(t);
-  return t;
-}
-
-/*
- * Get corrected temperature in local format, Celsius or Fahrenheit
- */
-float Sensors::tempLocal(float temp, float corr) {
-  if(config.units_temp() == 1) return fahrenheit(temp) + corr;
-  return temp + corr;
 }
 
 /*
