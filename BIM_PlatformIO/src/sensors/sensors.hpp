@@ -1,6 +1,5 @@
 #pragma once
 
-#include <Wire.h>
 #include <Adafruit_BME280.h> // v2.2.4 https://github.com/adafruit/Adafruit_BME280_Library
 #include <Adafruit_BMP085.h> // v1.2.4 https://github.com/adafruit/Adafruit-BMP085-Library
 #include "SHT21.h" // https://github.com/markbeee/SHT21
@@ -10,10 +9,7 @@
 #include <OneWire.h> // v2.3.7 https://github.com/PaulStoffregen/OneWire
 #include <DallasTemperature.h> // v3.9.0 https://github.com/milesburton/Arduino-Temperature-Control-Library
 
-#include "../config/config.hpp"
-#include "../globals.hpp"
 #include "../pinout.hpp"
-#include "../state/state.hpp"
 
 #define DS18B20_RESOLUTION    12 /* DS18B20 resolution 9,10,11 or 12 bits */
 

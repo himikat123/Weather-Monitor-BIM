@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "./sensors.hpp"
+#include "../globals.hpp"
 
 /**
  * Initialize all sensors
