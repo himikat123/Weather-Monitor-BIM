@@ -2,7 +2,7 @@
  *  Weather Monitor BIM32 v6.0
  *  https://github.com/himikat123/Weather-Monitor-BIM
  *
- *  © himikat123@gmail.com, Nürnberg, Deutschland, 2016-2025
+ *  © himikat123@gmail.com, Nürnberg, Deutschland, 2016-2027
  *
  */
 

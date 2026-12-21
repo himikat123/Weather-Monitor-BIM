@@ -1,7 +1,5 @@
 #pragma once
 
-#include <Arduino.h>
-
 #define FW "v6.0"                    // Firmware version
 
 #define SEPARATOR "**********************************************************************"
@@ -49,6 +47,8 @@
 
 #define MMHG                  0
 #define HPA                   1
+
+extern uint8_t dummy;
 
 // Division of time into hours and minutes
 inline unsigned int getTime(bool level, const char* time) {

@@ -32,7 +32,7 @@ struct NetworkState {
         net["dns2"] = dns2;
 
         JsonArray a_ssids = o["ssids"].to<JsonArray>();
-        for(int i=0; i<nets; i++) {
+        for(unsigned int i=0; i<nets; i++) {
             JsonArray s = a_ssids.add<JsonArray>();
             s.add(ssids[i]);
             s.add(rssis[i]);
