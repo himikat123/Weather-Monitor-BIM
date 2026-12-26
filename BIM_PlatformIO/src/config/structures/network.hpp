@@ -1,6 +1,4 @@
 #pragma once
-#include <Arduino.h>
-#include "../config.hpp"
 #include "../../globals.hpp"
 
 class Config;
@@ -18,8 +16,8 @@ struct NetworkStruct {
         friend class Config;
 
     public:
-        const char* ssid(unsigned int num) const { if(num >= NETWORKS) return (char*) ""; return _ssid[num]; }
-        const char* pass(unsigned int num) const { if(num >= NETWORKS) return (char*) ""; return _pass[num]; }
+        const char* ssid(unsigned int num) const { if(num >= NETWORKS) return ""; return _ssid[num]; }
+        const char* pass(unsigned int num) const { if(num >= NETWORKS) return ""; return _pass[num]; }
         const bool type() const { return _type; }
         const char* ip() const { return _ip; }
         const char* mask() const { return _mask; }

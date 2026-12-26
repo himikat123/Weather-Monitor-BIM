@@ -1,23 +1,17 @@
 #pragma once
-
 #include <TFT_eSPI.h> // 2.5.0 https://github.com/Bodmer/TFT_eSPI
-#include <TJpg_Decoder.h> // v1.0.8 https://github.com/Bodmer/TJpg_Decoder
-
-bool tft_output(int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t* bitmap) {
-  if(y >= tft.height()) return 0;
-  tft.pushImage(x, y, w, h, bitmap);
-  return 1;
-}
+#include "../agregateData/lcdData/agregateLcdData.hpp"
 
 class Display {
     static constexpr int LEFT = 0;
     static constexpr int CENTER = 1;
     static constexpr int RIGHT = 2;
 
-    static constexpr int FONT_14 = 0;
-    static constexpr int FONT_18 = 1;
-    static constexpr int FONT_21 = 2;
-    static constexpr int FONT_29 = 3;
+    static constexpr int FONT_14 = 1;
+    static constexpr int FONT_18 = 2;
+    static constexpr int FONT_21 = 3;
+    static constexpr int FONT_29 = 4;
+
     static constexpr char FONT_14_FILE[] = "/fonts/Ubuntu-14";
     static constexpr char FONT_18_FILE[] = "/fonts/Ubuntu-18";
     static constexpr char FONT_21_FILE[] = "/fonts/Ubuntu-21";
@@ -36,7 +30,8 @@ class Display {
     static constexpr int ANTENNA_COLOR     = ILI9341_DARKCYAN;
 
     protected:
-        TFT_eSPI tft{}; 
+        TFT_eSPI tft{};
+        AgregateLcdData agregateLcdData;
 
     public:
         void init(void);
@@ -46,12 +41,15 @@ class Display {
         void brightness(unsigned int bright);
 
     private:
+        static Display* _instance;
+        static bool _tftOutput(int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t* bitmap);
+
+        bool _forced = true;
         int _loadedFont = 0;
         int _prevTempColor = 0;
         bool _prevClockPoints = false;
-        int _prevTime = -1;
-        String _prevWeekday = "";
-        unsigned int _prevComfort = 0; 
+        int _prevWeekday = 10;
+        String _prevComfort = " ";
         int _prevTempIn = -40400;
         int _prevTempOut = -40400;
         int _prevHumIn = -40400;
@@ -62,47 +60,43 @@ class Display {
         int _prevWindSpeed = -404;
         int _prevWindDirection = -1;
         String _prevIPaddress = "";
-        String _prevDailyWeekday[3] = {"", "", ""};
         int _prevDailyIcon[3] = {404, 404, 404};
         int _prevTempDailyMax[3] = {-40400, -40400, -40400};
         int _prevTempDailyMin[3] = {-40400, -40400, -40400};
         int _prevWindSpeedDaily[3] = {-1, -1, -1};
-        int _prevAnt = 0;
-        bool _prevApMode = false;
-        bool _prevNetConnected = true;
-        unsigned int _prevBatLevel = 10;
-        float _prevVolt = -40400.00;
-        int _prevPercent = -40400;
-        float _prevThingBat = 40400.00;
+        const char* _prevAnt = "";
+        uint8_t _prevTHour = 0;
+        uint8_t _prevTMinute = 0;
+        uint8_t _prevDigits[4] = { 99, 99, 99, 99 };
+        int _rssi = 404; 
+        bool _isApMode = false;
+        uint8_t _prevBatLevel = 10;
+        String _prevVolt = "";
         unsigned int _prevBright = 40400;
 
+        void _printText(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const String& text, uint8_t font, uint8_t align, uint16_t color);
         void _showImg(uint16_t x, uint16_t y, const char* img);
-        void _showTime(uint8_t hr, uint8_t mn);
-        void _showWeekday(const String& wd);
+        void _showTemperature(float temp, uint16_t x, uint16_t y, uint8_t font, uint16_t color);
+        void _showHumidity(int hum, uint16_t x, uint16_t y);
+        void _showForecastIcons();
+        void _showForecastTemps();
+        void _showForecastWinds();
+        void _showTime();
+        void _showWeekday();
+        void _showWeekdays();
         void _showAntenna(void);
         void _drawSkeleton(void);
-        void _showTemperature(float temp, uint16_t x, uint16_t y, uint8_t font, uint16_t color);
-        void _showTemperatureInside(float temp);
-        void _showTemperatureOutside(float temp);
-        void _showHumidity(int hum, uint16_t x, uint16_t y);
-        void _showHumidityInside(int hum);
-        void _showHumidityOutside(int hum);
-        void _showComfort(unsigned int comfort);
-        void _printText(uint16_t x, uint16_t y, uint16_t width, uint16_t height, const String& text, uint8_t font, uint8_t align, uint16_t color);
-        void _showBatteryLevel(void);
-        void _showVoltageOrPercentage(float v, int prc);
-        void _showAbsoluteHumidity(float temp, float hum);
-        void _showDewPoint(float temp, float hum);
-        void _showVoltagePercentageDateAbsHumDewPoint(void);
-        void _showWeatherIcon(unsigned int icon, bool isDay);
-        void _showDescription(const String& description);
-        void _showPressure(float pres);
-        void _showWindSpeed(int8_t windSpeed);
-        void _showWindDirection(int windDirection);
+        void _showTemperatureInside();
+        void _showTemperatureOutside();
+        void _showHumidityInside();
+        void _showHumidityOutside();
+        void _showComfort();
+        void _showBatteryLevel();
+        void _showVoltageOrPercentage();
+        void _showWeatherIcon();
+        void _showDescription();
+        void _showPressure();
+        void _showWindSpeed();
+        void _showWindDirection();
         void _showIPaddress();
-        void _showForecast(uint16_t x, uint8_t num, int icon, float tempMax, float tempMin, float wind, const String& wd);
-
-        float _getTemp(unsigned int sens, unsigned int thing);
-        int _getHum(unsigned int sens, unsigned int thing);
-        float _getPres(void);
 };

@@ -53,7 +53,6 @@ class Sensors {
         float get_max44009_light();
         float get_bh1750_light();
         float get_analog_voltage();
-        void comfortDevices(bool heater, bool cooler, bool humidifier, bool dehumidifier, bool purifier);
         float absoluteHum(float temp, float hum);
         float dewPoint(float temp, float hum);
         float toMmHg(float pres);

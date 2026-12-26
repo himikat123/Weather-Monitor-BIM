@@ -13,5 +13,5 @@ struct BrightnessStruct {
         const unsigned int method() const { return _method; }
         const unsigned int day() const { return _day; }
         const unsigned int night() const { return _night; }
-        void setBright(int bright) { if(bright >= 0 and bright <= 255) { _day = bright; _night = bright; } }
+        void setBright(int bright) { if(bright >= 0 and bright <= 100) { _day = bright; _night = bright; } }
 };

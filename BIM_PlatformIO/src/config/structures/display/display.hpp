@@ -17,6 +17,6 @@ struct DisplayStruct {
         BrightnessStruct brightness;
         LightSensorStruct lightSensor;
         SourceStruct source;
-        const unsigned int dayTime(unsigned int num, bool level) const { return getTime(level, _dayTime); }
-        const unsigned int nightTime(unsigned int num, bool level) const { return getTime(level, _nightTime); }
+        const unsigned int dayTime(bool level) const { return getTime(level, _dayTime); }
+        const unsigned int nightTime(bool level) const { return getTime(level, _nightTime); }
 };

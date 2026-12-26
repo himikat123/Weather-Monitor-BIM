@@ -1,5 +1,4 @@
 #pragma once
-#include <Arduino.h>
 
 class Config;
 
@@ -14,7 +13,7 @@ struct ClockStruct {
 
     public:
         unsigned int format() const { if(_format > 3) return 0; return _format; }
-        const char* ntp() const { if(String(_ntp) == "") return (char*) "time.nist.gov"; return _ntp; }
+        const char* ntp() const { if(_ntp[0] == '\0') return "time.nist.gov"; return _ntp; }
         const int utc() const { if(_utc < -12 or _utc > 13) return 0; return _utc; }
         const unsigned int ntpPeriod() const { if(_ntpPeriod > 90000) return 15; return _ntpPeriod; }
         const bool dlst() const { return _dlst ? true : false; }

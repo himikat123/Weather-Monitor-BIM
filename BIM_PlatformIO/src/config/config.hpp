@@ -4,7 +4,6 @@
 #include "FS.h"
 #include <LittleFS.h>
 #include <ArduinoJson.h> // v7.0.3 https://arduinojson.org/?utm_source=meta&utm_medium=library.properties
-#include "../globals.hpp"
 
 #include "structures/comfort.hpp"
 #include "structures/network.hpp"
@@ -49,7 +48,7 @@ class Config {
         String lang();
         uint8_t units_pres();
         void readConfig(void);
-        void set_lang(String lng);
+        void set_lang(const String& lng);
 
         ComfortStruct comfort;
         NetworkStruct network;

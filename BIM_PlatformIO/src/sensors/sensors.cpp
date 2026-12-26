@@ -1,11 +1,13 @@
 #include <Arduino.h>
 #include "./sensors.hpp"
 #include "../globals.hpp"
+#include "../pinout.hpp"
 
 /**
  * Initialize all sensors
  */
 void Sensors::init(void) {
+    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
     _DS18B20Init();
     _DHT22Init();
     _BME280Init();
@@ -48,6 +50,7 @@ void Sensors::readL(void) {
  * Calculate absolute humidity
  */
 float Sensors::absoluteHum(float temp, float hum) {
+    if(hum <= 0.0f || temp < -100.0f || temp > 100.0f) return 40400.0f;
     float sat = 6.112 * exp((17.67 * temp) / (temp + 243.5));
     float vap = sat * (hum / 100.0);
     float abs = (2.1674 * vap / (273.15 + temp)) * 100;
@@ -59,6 +62,7 @@ float Sensors::absoluteHum(float temp, float hum) {
  * Calculate dew point
  */
 float Sensors::dewPoint(float temp, float hum) {
+    if(hum <= 0.0f || temp < -100.0f || temp > 100.0f) return 40400.0f;
     const float a = 17.67, b = 243.5;
   
     float alpha = log(hum / 100.0) + (a * temp) / (b + temp);

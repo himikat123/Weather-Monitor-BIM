@@ -1,4 +1,5 @@
 #pragma once
+#include <Arduino.h>
 
 #define FW "v6.0"                    // Firmware version
 
@@ -24,7 +25,6 @@
 #define HUM_TOO_HUMID        1
 #define HUM_TOO_DRY          2
 
-#define OPENWEATHERMAP       0
 #define WEATHERBIT           1
 #define OPEN_METEO           2
 #define GISMETEO             3

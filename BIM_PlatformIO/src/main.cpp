@@ -7,14 +7,15 @@
  */
 
 #include <Arduino.h>
-//#include <WiFi.h>
+#include <ESP8266WiFi.h>
 #include "FS.h"
 #include <LittleFS.h>
 #include "./globals.hpp"
 #include "./pinout.hpp"
 #include "./config/config.hpp"
 #include "./sensors/sensors.hpp"
-//#include "./network/network.hpp"
+#include "./network/network.hpp"
+#include "./web/webInterface.hpp"
 //#include "./displays/ili9341/ili9341.hpp"
 
 /**
@@ -44,9 +45,12 @@ void setup() {
 
     sensors.init();
 
-    // network.connect();
+    network.connect();
 
-    // webInterface_init();
+    //webInterface.init();
 }
 
-void loop() {}
+void loop() {
+
+    //webInterface.loop();
+}

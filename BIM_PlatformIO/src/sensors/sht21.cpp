@@ -25,14 +25,18 @@ void Sensors::_SHT21Init(void) {
  */
 void Sensors::_SHT21Read(void) {
     if(_sht21_det) {
-        state.sht21.temp = sht21.getTemperature();
-        state.sht21.hum = sht21.getHumidity();
-        state.sht21.updated = true;
+        float t = sht21.getTemperature();
+        float h = sht21.getHumidity();
+
+        if(!isnan(t) && !isnan(h)) {
+            state.sht21.temp = t;
+            state.sht21.hum = h;
+            state.sht21.updated = true;
+            return;
+        }
     }
-    else {
-        state.sht21.temp = 40400.0;
-        state.sht21.hum = 40400.0;
-    }
+    state.sht21.temp = 40400.0;
+    state.sht21.hum = 40400.0;
 }
 
 float Sensors::get_sht21_temp() {

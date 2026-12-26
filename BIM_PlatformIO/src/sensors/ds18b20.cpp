@@ -12,8 +12,8 @@ void Sensors::_DS18B20Init(void) {
     term.begin();
     term.setWaitForConversion(false); 
 
-    _ds18b20_det = term.getDeviceCount();
-    if(_ds18b20_det > 0) {
+    _ds18b20_det = (term.getDeviceCount() > 0);
+    if(_ds18b20_det) {
         term.getAddress(thermometer, 0);
         term.setResolution(thermometer, DS18B20_RESOLUTION);
         term.requestTemperatures(); 
@@ -25,8 +25,12 @@ void Sensors::_DS18B20Init(void) {
  */
 void Sensors::_DS18B20Read(void) {
     if(_ds18b20_det) {
-        state.ds18b20.temp = term.getTempC(thermometer);
-        state.ds18b20.updated = true;
+        float t = term.getTempC(thermometer);
+        if(t != DEVICE_DISCONNECTED_C && !isnan(t)) {
+            state.ds18b20.temp = t;
+            state.ds18b20.updated = true;
+        } 
+        else state.ds18b20.temp = 40400.0;
         term.requestTemperatures();
     }
     else state.ds18b20.temp = 40400.0;

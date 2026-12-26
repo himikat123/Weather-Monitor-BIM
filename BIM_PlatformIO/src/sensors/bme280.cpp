@@ -17,16 +17,21 @@ void Sensors::_BME280Init(void) {
  */
 void Sensors::_BME280Read(void) {
     if(_bme280_det) {
-        state.bme280.temp = bme.readTemperature();
-        state.bme280.hum = bme.readHumidity();
-        state.bme280.pres = bme.readPressure() / 100.0F;
-        state.bme280.updated = true;
+        float t = bme.readTemperature();
+        float h = bme.readHumidity();
+        float p = bme.readPressure() / 100.0F;
+
+        if(!isnan(t) && !isnan(h) && !isnan(p)) {
+            state.bme280.temp = t;
+            state.bme280.hum = h;
+            state.bme280.pres = p;
+            state.bme280.updated = true;
+            return;
+        }
     }
-    else {
-        state.bme280.temp = 40400.0;
-        state.bme280.hum = 40400.0;
-        state.bme280.pres = 40400.0;
-    }
+    state.bme280.temp = 40400.0;
+    state.bme280.hum = 40400.0;
+    state.bme280.pres = 40400.0;
 }
 
 float Sensors::get_bme280_temp() {

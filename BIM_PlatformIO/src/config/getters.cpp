@@ -1,8 +1,7 @@
 #include "./config.hpp"
 
 String Config::lang() {
-    if(String(_lang) == "") return "en";
-    return String(_lang);
+    return (_lang[0] == '\0') ? "en" : String(_lang);
 }
 
 uint8_t Config::units_pres() {
