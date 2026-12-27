@@ -30,7 +30,7 @@ int Weather::get_currentWindDir() {
 }
 
 unsigned int Weather::get_currentIcon() {
-    return _convertIcon(state.weather.icon);
+    return state.weather.icon;
 }
 
 bool Weather::get_isDay() {
@@ -47,7 +47,7 @@ time_t Weather::get_currentUpdated() {
 
 unsigned int Weather::get_dailyIcon(unsigned int num) {
     if(num >= DAYS) return 0;
-    return _convertIcon(state.weather.daily.icon[num]);
+    return state.weather.daily.icon[num];
 }
 
 float Weather::get_dailyDayTemp(unsigned int num) {

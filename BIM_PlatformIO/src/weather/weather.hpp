@@ -35,15 +35,15 @@ class Weather {
 
         float _lon = 0.0;
         float _lat = 0.0;
-        WiFiClient client;
-
+        WiFiClient client; 
         unsigned int _convertIcon(int code);
         const char* _openMeteoCode2Description(uint8_t code);
         unsigned int _openMeteoIcon(int code);
         unsigned int _weatherbitIcon(int code);
-        void _updateWeatherbitDaily(void);
-        void _updateOpenMeteoDaily(void);
-        void _updateGismeteo(void);
+        void _updateOpenWeatherDaily();
+        void _updateWeatherbitDaily();
+        void _updateOpenMeteoDaily();
+        void _updateGismeteo();
         void _parseGismeteoStream(WiFiClient* stream);
         String _getXmlAttr(const String& block, const String& attrName);
         int _parseGismeteoWindDir(int id);

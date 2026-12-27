@@ -12,7 +12,7 @@ void Display::_showPressure() {
 
     if(_prevPresOut != pr || _forced) {
         char buf[16] = "";
-        const char* unit = config.units_pres() ? lang.mm() : lang.hpa();
+        const char* unit = config.units_pres() ? lang.hpa() : lang.mm();
         if(validate.presANY(pres)) snprintf(buf, sizeof(buf), "%d%s", pr, unit);
         else snprintf(buf, sizeof(buf), "--%s", unit);
 

@@ -1,54 +1,81 @@
-#pragma once
-
 #include <Arduino.h>
-#include <ESP8266WiFi.h>
-#include <ESP8266HTTPClient.h>
+#include <TimeLib.h>
 
-class Weather {
-    public:
-        static Weather& getInstance() {
-            static Weather instance;
-            return instance;
-        }
+#include "./weather.hpp"
+#include "../state/state.hpp"
+#include "../languages/languages.hpp"
+#include "../globals.hpp"
 
-        Weather(const Weather&) = delete;
-        void operator=(const Weather&) = delete;
+/**
+ * Weather icon code conversion
+ */
+unsigned int Weather::_convertIcon(int code) {
+    switch(code) {
+        case 1: return 1;
+        case 2: return 2;
+        case 3: return 2;
+        case 4: return 3;
+        case 9: return 4;
+        case 10: return 5;
+        case 11: return 6;
+        case 13: return 7;
+        case 50: return 8;
+        default: return 0;
+    }
+}
 
-        void update();
-        float get_currentTemp();
-        float get_currentHum();
-        float get_currentPres();
-        float get_currentWindSpeed();
-        int get_currentWindDir();
-        unsigned int get_currentIcon();
-        bool get_isDay();
-        String get_description();
-        time_t get_currentUpdated();
+const char* Weather::_openMeteoCode2Description(uint8_t code) {
+    switch(code) {
+        case 0: return lang.weatherDescription(0);
+        case 1: return lang.weatherDescription(1);
+        case 2: return lang.weatherDescription(2);
+        case 3:	return lang.weatherDescription(3);
+        case 45: return lang.weatherDescription(4);
+        case 48: return lang.weatherDescription(5);
+        case 51: case 53: case 55: return lang.weatherDescription(6);
+        case 56: case 57: return lang.weatherDescription(7);
+        case 61: case 63: case 65: return lang.weatherDescription(8);
+        case 66: case 67: return lang.weatherDescription(9);
+        case 71: case 73: case 75: return lang.weatherDescription(10);
+        case 77: return lang.weatherDescription(11);
+        case 80: case 81: case 82: return lang.weatherDescription(12);
+        case 85: case 86: return lang.weatherDescription(13);
+        case 95: return lang.weatherDescription(14);
+        case 96: case 99: return lang.weatherDescription(15);
+        default: return "---";
+    }
+}
 
-        float get_dailyDayTemp(unsigned int num);
-        float get_dailyNightTemp(unsigned int num);
-        float get_dailyWindSpeed(unsigned int num);
-        unsigned int get_dailyIcon(unsigned int num); 
+/**
+ * Weatherbit icon code conversion
+ */
+unsigned int Weather::_weatherbitIcon(int code) {
+    unsigned int icon = 4;
+    if(code >= 200 and code < 300) icon = 11;
+    if(code >= 300 and code < 400) icon = 9;
+    if(code >= 500 and code < 600) icon = 10;
+    if(code >= 600 and code < 700) icon = 13;
+    if(code >= 700 and code < 800) icon = 50;
+    if(code == 800) icon = 1;
+    if(code == 801 or code == 802) icon = 2;
+    if(code == 803) icon = 3;
+    if(code >= 804) icon = 4;
+    return icon;
+}
 
-    private:
-        Weather() {}
-
-        float _lon = 0.0;
-        float _lat = 0.0;
-        WiFiClient client;
-
-        unsigned int _convertIcon(int code);
-        const char* _openMeteoCode2Description(uint8_t code);
-        unsigned int _openMeteoIcon(int code);
-        unsigned int _weatherbitIcon(int code);
-        void _updateWeatherbitDaily(void);
-        void _updateOpenMeteoDaily(void);
-        void _updateGismeteo(void);
-        void _parseGismeteoStream(WiFiClient* stream);
-        String _getXmlAttr(const String& block, const String& attrName);
-        int _parseGismeteoWindDir(int id);
-        int _convertGismeteoIcon(const String& gisIcon);
-        int _getDescIdxFromIcon(int iconId);
-};
-
-inline Weather& weather = Weather::getInstance();
+/**
+ * Open-meteo icon code conversion
+ */
+unsigned int Weather::_openMeteoIcon(int code) {
+    switch(code) {
+        case 0: case 1: return 1;
+        case 2: return 2;
+        case 3:	return 4;
+        case 45: case 48: return 50;
+        case 51: case 53: case 55: case 56: case 57: return 10;
+        case 61: case 63: case 65: case 66: case 67: case 80: case 81: case 82: return 9;
+        case 71: case 73: case 75: case 77: case 85: case 86: return 13;
+        case 95: case 96: case 99: return 11;
+        default: return 1;
+    }
+}

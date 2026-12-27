@@ -19,7 +19,30 @@ void Weather::update() {
     String url;
     url.reserve(300);
 
-    if(config.weather.provider() == WEATHERBIT) {
+    if(config.weather.provider() == OPENWEATHERMAP) {
+        String appid = String(config.weather.appid(OPENWEATHERMAP));
+        if(appid == "") {
+            Serial.println("No APPID");
+            return;
+        }
+        url = "http://api.openweathermap.org/data/2.5/weather?appid=" + appid;
+        if(config.weather.citysearch() == 0) {
+            String city = String(config.weather.city());
+            if(city == "") {
+                Serial.println("No Cityname");
+                return;
+            }
+            url += "&q=" + city;
+        } 
+        else if(config.weather.citysearch() == 1) {
+            url += "&id=" + String(config.weather.cityid());
+        } 
+        else if(config.weather.citysearch() == 2) {
+            url += "&lat=" + String(config.weather.lat()) + "&lon=" + String(config.weather.lon());
+        }
+        url += "&units=metric&lang=" + config.lang();
+    }
+    else if(config.weather.provider() == WEATHERBIT) {
         String appid = String(config.weather.appid(WEATHERBIT));
         if(appid == "") {
             Serial.println("No APPID");
@@ -51,7 +74,6 @@ void Weather::update() {
     }
 
     if(url == "") return;
-
     if(state.debugWether) Serial.println(url);
 
     HTTPClient clientWeather;
@@ -61,19 +83,30 @@ void Weather::update() {
         int httpCode = clientWeather.GET();
         if(httpCode == HTTP_CODE_OK) {
             JsonDocument weather;
-            DeserializationError errorWeather;
-
             String httpData = clientWeather.getString();
             if(state.debugWether) Serial.println(httpData);
-            errorWeather = deserializeJson(weather, httpData);
 
+            DeserializationError errorWeather = deserializeJson(weather, httpData);
             if(errorWeather) {
                 Serial.println("Current weather deserialization error");
                 clientWeather.end();
                 return;
             }
 
-            if(config.weather.provider() == WEATHERBIT) {
+            if(config.weather.provider() == OPENWEATHERMAP) {
+                strlcpy(state.weather.descript, weather["weather"][0]["description"] | "", sizeof(state.weather.descript));
+                state.weather.temp       = weather["main"]["temp"] | 40400.0;
+                state.weather.hum        = weather["main"]["humidity"] | 40400.0;
+                state.weather.pres       = weather["main"]["pressure"] | 40400.0;
+                state.weather.wind.speed = weather["wind"]["speed"] | -1.0;
+                state.weather.wind.dir   = weather["wind"]["deg"] | -1;
+                state.weather.icon       = atoi(weather["weather"][0]["icon"] | "0");
+                String pod               = weather["weather"][0]["icon"] | "";
+                state.weather.isDay      = (pod.substring(2) == "d");
+                _lon                     = weather["coord"]["lon"] | 0.0;
+                _lat                     = weather["coord"]["lat"] | 0.0;
+            }
+            else if(config.weather.provider() == WEATHERBIT) {
                 strlcpy(state.weather.descript, weather["data"][0]["weather"]["description"] | "", sizeof(state.weather.descript));
                 state.weather.temp       = weather["data"][0]["temp"] | 40400.0;
                 state.weather.hum        = weather["data"][0]["rh"] | 40400.0;
@@ -106,6 +139,7 @@ void Weather::update() {
 
     delay(100);
 
+    if(config.weather.provider() == OPENWEATHERMAP) _updateOpenWeatherDaily();
     if(config.weather.provider() == WEATHERBIT) _updateWeatherbitDaily();
     if(config.weather.provider() == OPEN_METEO) _updateOpenMeteoDaily();
 

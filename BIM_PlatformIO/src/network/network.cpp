@@ -70,20 +70,22 @@ void Network::_connecting(uint8_t num) {
     if(config.network.type()) {
         Serial.println("Configure static IP address");
         IPAddress ip, subnet, gateway, dns1, dns2;
-        if(
-            ip.fromString(config.network.ip()) && 
-            gateway.fromString(config.network.gw()) && 
-            subnet.fromString(config.network.mask()) &&
-            dns1.fromString(config.network.dns1()) && 
-            dns2.fromString(config.network.dns2())
-        ) {
-            WiFi.config(ip, gateway, subnet, dns1, dns2);
-        } 
+
+        bool validBase = ip.fromString(config.network.ip()) &&
+                         gateway.fromString(config.network.gw()) &&
+                         subnet.fromString(config.network.mask());
+
+        if(validBase) {
+            if(!dns1.fromString(config.network.dns1())) dns1 = gateway;
+            if(!dns2.fromString(config.network.dns2())) dns2 = IPAddress(8, 8, 8, 8);
+
+            if(!WiFi.config(ip, gateway, subnet, dns1, dns2)) Serial.println("WiFi.config failed!");
+        }
         else {
-            Serial.println("Error, switching back to dynamic IP");
+            Serial.println("Error in IP/Gateway/Mask, switching back to dynamic IP");
             WiFi.config(0U, 0U, 0U);
         }
-    } 
+    }
     else WiFi.config(0U, 0U, 0U);
 
     WiFi.hostname("BIM");
@@ -100,7 +102,7 @@ void Network::_connecting(uint8_t num) {
         Serial.println(" connected");
         Serial.print("IP address: "); Serial.println(WiFi.localIP().toString());
         WiFi.setAutoReconnect(true);
-    } 
+    }
     else Serial.println(" failed");
 }
 
@@ -122,12 +124,7 @@ void Network::runAccessPoint() {
         WiFi.setAutoReconnect(false);
 
         WiFi.mode(WIFI_AP_STA);
-
-        IPAddress apIp, apMask;
-        if(apIp.fromString(config.accessPoint.ip()) && apMask.fromString(config.accessPoint.mask())) {
-            WiFi.softAPConfig(apIp, apIp, apMask);
-        }
-        WiFi.softAP(config.accessPoint.ssid(), config.accessPoint.pass(), config.accessPoint.chnl());
+        WiFi.softAP(config.accessPoint.ssid(), config.accessPoint.pass());
 
         Serial.println(SEPARATOR);
         Serial.println();
@@ -152,6 +149,7 @@ void Network::checkAsyncScan() {
             state.network.rssis[i] = abs(WiFi.RSSI(i));
         }
         WiFi.scanDelete();
+        state.network.updated = true;
     }
 }
 

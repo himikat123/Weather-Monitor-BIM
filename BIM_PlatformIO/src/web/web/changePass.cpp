@@ -18,8 +18,11 @@ void WebInterface::_webChangePass() {
             json += newPass;
             json += "\"}";
             File file = LittleFS.open("/user.us", "w");
-            if(file) if(file.print(json)) res = "OK";
-            else res = "ERROR Write file";
+            if(file) {
+                if(file.print(json)) res = "OK";
+                else res = "ERROR Write file";
+            }
+            else res = "UNNABLE TO OPEN FILE";
             file.close();
         }
         else res = "ERROR";

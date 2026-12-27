@@ -43,8 +43,7 @@ void Weather::_updateOpenMeteoDaily() {
                 return;
             }
 
-            unsigned int maxDays = (DAYS > 5) ? 5 : DAYS;
-            for(unsigned int i = 0; i < maxDays; i++) {
+            for(unsigned int i=0; i<DAYS; i++) {
                 state.weather.daily.tMax[i] = forecast["daily"]["temperature_2m_max"][i] | 40400.0;
                 state.weather.daily.tMin[i] = forecast["daily"]["temperature_2m_min"][i] | 40400.0;
                 state.weather.daily.wind[i] = forecast["daily"]["wind_speed_10m_max"][i] | -1.0;

@@ -55,8 +55,7 @@ void Weather::_updateWeatherbitDaily(void) {
                 return;
             }
 
-            unsigned int maxDays = (DAYS > 5) ? 5 : DAYS;
-            for(unsigned int i = 0; i < maxDays; i++) {
+            for(unsigned int i=0; i<DAYS; i++) {
                 state.weather.daily.tMax[i] = forecast["data"][i]["high_temp"] | 40400.0;
                 state.weather.daily.tMin[i] = forecast["data"][i]["min_temp"] | 40400.0;
                 state.weather.daily.wind[i] = forecast["data"][i]["wind_spd"] | -1.0;

@@ -37,11 +37,12 @@ void Display::init(void) {
     TJpgDec.setJpgScale(1);
     TJpgDec.setCallback(_tftOutput);
 
+    pinMode(TFT_BACKLIGHT, OUTPUT);
+    tft.fillScreen(0);
+    brightness(128);
+    _showLogo();
     tft.fillScreen(0);
     _drawSkeleton();
-
-    pinMode(TFT_BACKLIGHT, OUTPUT);
-    brightness(128);
 }
 
 /**
@@ -92,4 +93,9 @@ void Display::refresh() {
  */
 void Display::brightness(unsigned int bright) {
     if(bright < 1024) analogWrite(TFT_BACKLIGHT, bright);
+}
+
+void Display::setNetworkState(bool isApMode, int rssi) {
+    _isApMode = isApMode;
+    _rssi = rssi;
 }

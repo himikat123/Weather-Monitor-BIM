@@ -39,6 +39,7 @@ class Display {
         void refresh(void);
         void clockPoints(void);
         void brightness(unsigned int bright);
+        void setNetworkState(bool isApMode, int rssi);
 
     private:
         static Display* _instance;
@@ -78,14 +79,15 @@ class Display {
         void _showImg(uint16_t x, uint16_t y, const char* img);
         void _showTemperature(float temp, uint16_t x, uint16_t y, uint8_t font, uint16_t color);
         void _showHumidity(int hum, uint16_t x, uint16_t y);
+        void _showLogo();
         void _showForecastIcons();
         void _showForecastTemps();
         void _showForecastWinds();
         void _showTime();
         void _showWeekday();
         void _showWeekdays();
-        void _showAntenna(void);
-        void _drawSkeleton(void);
+        void _showAntenna();
+        void _drawSkeleton();
         void _showTemperatureInside();
         void _showTemperatureOutside();
         void _showHumidityInside();

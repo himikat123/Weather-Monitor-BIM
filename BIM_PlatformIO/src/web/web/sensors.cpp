@@ -14,7 +14,7 @@ void WebInterface::_webSens() {
     state.toJson(json);
     json["state"] = _webIsLogged(false) ? "OK" : "LOGIN";
     json["fw"] = FW;
-    json["runtime"] = millis();
+    json["runtime"] = millis() / 1000UL;
     json["heap"] = ESP.getFreeHeap();
     json["time"] = now();
 

@@ -7,7 +7,7 @@ struct NetworkStruct {
     private:
         char _ssid[NETWORKS][33] = { "", "", "" }; // SSID list
         char _pass[NETWORKS][33] = { "", "", "" }; // Password list
-        bool _type = false; // Connection type: false = dynamic IP, true = static IP
+        uint8_t _type = 0; // Connection type: 0 = dynamic IP, 1 = static IP
         char _ip[16] = ""; // Static IP address
         char _mask[16] = ""; // Static Subnet mask
         char _gw[16] = ""; // Static default gateway

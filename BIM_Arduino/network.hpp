@@ -303,7 +303,7 @@ void Network::scan(void) {
   
   for(unsigned int i=0; i<global.nets; i++) {
     WiFi.SSID(i).toCharArray(global.ssids[i], sizeof(global.ssids[i]));
-    global.rssis[i] = abs(WiFi.RSSI(i));
+    global.rssis[i] = WiFi.RSSI(i);
   }
 }
 
