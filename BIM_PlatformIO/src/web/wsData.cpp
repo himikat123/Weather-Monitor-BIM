@@ -25,7 +25,6 @@ void WebInterface::_wsData() {
     updateIfNeeded(state.bme280, root);
     updateIfNeeded(state.bmp180, root);
     updateIfNeeded(state.sht21, root);
-    updateIfNeeded(state.dht22, root);
     updateIfNeeded(state.ds18b20, root);
     updateIfNeeded(state.max44009, root);
     updateIfNeeded(state.bh1750, root);
@@ -33,6 +32,7 @@ void WebInterface::_wsData() {
     updateIfNeeded(state.thing, root);
     updateIfNeeded(state.weather, root);
     updateIfNeeded(state.filesystem, root);
+    updateIfNeeded(state.battery, root);
 
     String data;
     data.reserve(1024);

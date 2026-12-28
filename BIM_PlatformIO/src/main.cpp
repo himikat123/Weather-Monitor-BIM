@@ -1,6 +1,13 @@
+/**
+ *  Weather Monitor BIM v6.0
+ *  https://github.com/himikat123/Weather-Monitor-BIM
+ *
+ *  © himikat123@gmail.com, Nürnberg, Deutschland, 2016-2027
+ *
+ */
+
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
-#include <TimeLib.h>
 #include "FS.h"
 #include <LittleFS.h>
 
@@ -24,7 +31,6 @@ Comfort comfort;
 Narodmon narodmon;
 Display display;
 
-// Таймеры неблокирующих задач
 unsigned long prevSensorsRead   = 0;
 unsigned long prevDisplayUpdate = 0;
 unsigned long prevNtpSync       = 0;
@@ -34,51 +40,10 @@ unsigned long prevThingReceive  = 0;
 unsigned long prevNarodmonSend  = 0;
 unsigned long prevWiFiCheck     = 0;
 unsigned long btnPressTime      = 0;
+unsigned long sleepStartMs      = 0;
 
 /**
- * Расчёт текущей яркости подсветки дисплея (0..100%)
- */
-unsigned int getBrightness() {
-    uint8_t method = config.display.brightness.method();
-
-    // 3 - Постоянная яркость (берём дневную)
-    if(method == 3) {
-        return config.display.brightness.day();
-    }
-
-    // 2 - По расписанию (день / ночь)
-    if(method == 2) {
-        int nowMin   = hour() * 60 + minute();
-        int dayMin   = config.display.dayTime(0) * 60 + config.display.dayTime(1);
-        int nightMin = config.display.nightTime(0) * 60 + config.display.nightTime(1);
-
-        bool isDayTime = (dayMin < nightMin)
-            ? (nowMin >= dayMin && nowMin < nightMin)
-            : (nowMin >= dayMin || nowMin < nightMin);
-
-        return isDayTime ? config.display.brightness.day() : config.display.brightness.night();
-    }
-
-    // 0 или 1 - По датчику освещённости (0 = Аналоговый вход, 1 = MAX44009, 2 = BH1750)
-    float lux = -1.0f;
-    uint8_t sensType = config.display.lightSensor.type();
-    if(sensType == 0) lux = sensors.get_analog_voltage() * 100.0f;
-    else if(sensType == 1) lux = sensors.get_max44009_light();
-    else if(sensType == 2) lux = sensors.get_bh1750_light();
-
-    if(lux >= 0.0f) {
-        float sens = config.display.lightSensor.sensitivity() / 50.0f;
-        int br = (int)round(lux * sens);
-        if(br < 1) br = 1;
-        if(br > 100) br = 100;
-        return br;
-    }
-
-    return config.display.brightness.day();
-}
-
-/**
- * Проверка удержания кнопки настроек (перевод в режим Точки Доступа)
+ * Handle Settings button
  */
 void handleSettingsButton() {
     if(digitalRead(SETTINGS_BUTTON_PIN) == LOW) {
@@ -87,9 +52,8 @@ void handleSettingsButton() {
             network.runAccessPoint();
             display.setNetworkState(true, 0);
         }
-    } else {
-        btnPressTime = 0;
-    }
+    } 
+    else btnPressTime = 0;
 }
 
 void setup() {
@@ -115,16 +79,15 @@ void setup() {
     comfort.calculate();
 
     display.init();
-    display.refresh(getBrightness());
+    display.refresh();
 
     network.connect();
     state.net_connected = network.isConnected();
     display.setNetworkState(state.apMode, state.net_connected ? WiFi.RSSI() : 0);
-    display.refresh(getBrightness());
+    display.refresh();
 
     webInterface.init();
 
-    // Первичная синхронизация при наличии интернета
     if(state.net_connected) {
         timeNTP.syncNTP();
         prevNtpSync = millis();
@@ -132,26 +95,20 @@ void setup() {
         weather.update();
         prevWeatherUpdate = millis();
 
-        if(config.cloud.thingspeakReceive.period() > 0) {
-            thingspeak.receive();
-            prevThingReceive = millis();
-        }
-
         comfort.calculate();
-        display.refresh(getBrightness());
+        display.refresh();
     }
 }
 
 void loop() {
     unsigned long nowMs = millis();
 
-    // 1. Непрерывные задачи: веб-сервер, WebSockets, mDNS, сканирование Wi-Fi и мигающие точки часов
     webInterface.loop();
     network.handleScan();
     display.clockPoints();
     handleSettingsButton();
 
-    // 2. Проверка статуса Wi-Fi каждые 10 секунд
+    // Check Wi-Fi state every 10 seconds
     if(nowMs - prevWiFiCheck >= 10000UL) {
         prevWiFiCheck = nowMs;
         bool connected = network.isConnected();
@@ -173,7 +130,7 @@ void loop() {
         display.setNetworkState(state.apMode, connected ? WiFi.RSSI() : 0);
     }
 
-    // 3. Опрос проводных датчиков каждые 5 секунд
+    // Read wired sensors every 5 seconds
     if(nowMs - prevSensorsRead >= 5000UL) {
         prevSensorsRead = nowMs;
         sensors.readTHP();
@@ -181,46 +138,65 @@ void loop() {
         comfort.calculate();
     }
 
-    // 4. Обновление экрана каждую 1 секунду (перерисуются только изменившиеся элементы)
-    if(nowMs - prevDisplayUpdate >= 1000UL) {
-        prevDisplayUpdate = nowMs;
-        display.refresh(getBrightness());
+    // Check for sleep mode
+    unsigned long sleepTimeoutMs = (unsigned long)config.sleep() * 60000UL;
+    if(sleepTimeoutMs > 0) {
+        if(webInterface.hasClient()) sleepStartMs = nowMs;
+        unsigned long elapsedSleepMs = nowMs - sleepStartMs;
+        if(elapsedSleepMs >= sleepTimeoutMs) {
+            Serial.println("Going to deep sleep...");
+            sensors.sleep();
+            display.sleep();
+            WiFi.disconnect(true);
+            WiFi.mode(WIFI_OFF);
+            delay(50);
+            ESP.deepSleep(0);
+        }
+        else if(sleepTimeoutMs > 5000UL && elapsedSleepMs >= (sleepTimeoutMs - 5000UL)) {
+            display.setBrightReduc();
+        }
     }
 
-    // 5. Сетевые задачи (NTP, Погода, ThingSpeak, Narodmon)
+    // Display update every 100 milliseconds
+    if(nowMs - prevDisplayUpdate >= 100UL) {
+        prevDisplayUpdate = nowMs;
+        display.refresh();
+    }
+
+    // Cloud routines
     if(state.net_connected) {
-        // Синхронизация времени NTP
+        // Sync NTP
         unsigned long ntpPeriodMs = (unsigned long)config.clock.ntpPeriod() * 60000UL;
-        if(!state.clockSynchronized || (ntpPeriodMs > 0 && nowMs - prevNtpSync >= ntpPeriodMs)) {
+        if(!state.clockSynchronized || (prevNtpSync == 0) || (ntpPeriodMs > 0 && nowMs - prevNtpSync >= ntpPeriodMs)) {
             prevNtpSync = nowMs;
             timeNTP.syncNTP();
         }
 
-        // Обновление прогноза погоды (раз в 20 минут)
-        if(nowMs - prevWeatherUpdate >= 1200000UL) {
+        // Weather update (every 30 minutes)
+        if((prevWeatherUpdate == 0) || (nowMs - prevWeatherUpdate >= 1800000UL)) {
             prevWeatherUpdate = nowMs;
             weather.update();
             comfort.calculate();
         }
 
-        // Приём данных из ThingSpeak
+        // Receive data from ThingSpeak
         unsigned long thingRxMs = (unsigned long)config.cloud.thingspeakReceive.period() * 60000UL;
-        if(thingRxMs > 0 && nowMs - prevThingReceive >= thingRxMs) {
+        if((prevThingReceive == 0) || (thingRxMs > 0 && nowMs - prevThingReceive >= thingRxMs)) {
             prevThingReceive = nowMs;
             thingspeak.receive();
             comfort.calculate();
         }
 
-        // Отправка данных в ThingSpeak
+        // Send data to ThingSpeak
         unsigned long thingTxMs = (unsigned long)config.cloud.thingspeakSend.period() * 60000UL;
-        if(thingTxMs > 0 && nowMs - prevThingSend >= thingTxMs) {
+        if((prevThingSend == 0) || (thingTxMs > 0 && nowMs - prevThingSend >= thingTxMs)) {
             prevThingSend = nowMs;
             thingspeak.send();
         }
 
-        // Отправка данных на Narodmon.ru
+        // Send data to Narodmon
         unsigned long narodMs = (unsigned long)config.cloud.narodmonSend.period() * 60000UL;
-        if(narodMs > 0 && nowMs - prevNarodmonSend >= narodMs) {
+        if((prevNarodmonSend == 0) || (narodMs > 0 && nowMs - prevNarodmonSend >= narodMs)) {
             prevNarodmonSend = nowMs;
             narodmon.send();
         }

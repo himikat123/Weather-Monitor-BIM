@@ -3,7 +3,6 @@
 #include <Adafruit_BME280.h> // v2.2.4 https://github.com/adafruit/Adafruit_BME280_Library
 #include <Adafruit_BMP085.h> // v1.2.4 https://github.com/adafruit/Adafruit-BMP085-Library
 #include "SHT21.h" // https://github.com/markbeee/SHT21
-#include "DHTesp.h" // v1.17.0 http://desire.giesecke.tk/index.php/2018/01/30/esp32-dht11/
 #include <MAX44009.h> // v1.2.3 https://github.com/dantudose/MAX44009
 #include <BH1750.h> // v1.3.0 https://github.com/claws/BH1750
 #include <OneWire.h> // v2.3.7 https://github.com/PaulStoffregen/OneWire
@@ -19,7 +18,6 @@ class Sensors {
         DallasTemperature   term;
         DeviceAddress       thermometer;
         SHT21               sht21;
-        DHTesp              dht;
         MAX44009            max_light;
         BH1750              lightMeter;
         Adafruit_BMP085     bmp;
@@ -47,8 +45,6 @@ class Sensors {
         float get_bmp180_pres();
         float get_sht21_temp();
         float get_sht21_hum();
-        float get_dht22_temp();
-        float get_dht22_hum();
         float get_ds18b20_temp();
         float get_max44009_light();
         float get_bh1750_light();
@@ -57,6 +53,7 @@ class Sensors {
         float dewPoint(float temp, float hum);
         float toMmHg(float pres);
         float toHPa(float pres);
+        void sleep(void);
 
     private:
         Sensors() : 
@@ -71,27 +68,25 @@ class Sensors {
         bool _bme280_det = false;
         bool _bmp180_det = false;
         bool _sht21_det = false;
-        bool _dht22_det = false;
         bool _ds18b20_det = false;
         bool _max44009_det = false;
         bool _bh1750_det = false;
 
-        void _BME280Init(void);
-        void _BMP180Init(void);
-        void _SHT21Init(void);
-        void _DHT22Init(void);
-        void _DS18B20Init(void);
-        void _MAX44009Init(void);
-        void _BH1750Init(void);
+        void _BME280Init();
+        void _BMP180Init();
+        void _SHT21Init();
+        void _DS18B20Init();
+        void _MAX44009Init();
+        void _BH1750Init();
 
-        void _BME280Read(void);
-        void _BMP180Read(void);
-        void _SHT21Read(void);
-        void _DHT22Read(void);
-        void _DS18B20Read(void);
-        void _MAX44009Read(void);
-        void _BH1750Read(void);
-        void _AnalogRead(void);
+        void _BME280Read();
+        void _BMP180Read();
+        void _SHT21Read();
+        void _DS18B20Read();
+        void _MAX44009Read();
+        void _BH1750Read();
+        void _AnalogRead();
+        void _BatteryRead();
 };
 
 inline Sensors& sensors = Sensors::getInstance();

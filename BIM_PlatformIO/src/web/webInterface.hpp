@@ -18,6 +18,7 @@ class WebInterface {
 
         void init();
         void loop();
+        bool hasClient() { return _websocket.hasClient(); }
 
     private:
         WiFiClient client;

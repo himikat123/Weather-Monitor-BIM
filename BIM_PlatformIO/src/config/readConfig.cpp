@@ -49,6 +49,10 @@ void Config::readConfig(void) {
             _copy(conf["lang"], _lang);
             _copy(conf["units"]["pres"], _units_pres);
 
+            // Battery
+            _copy(conf["sleep"], _sleep);
+	        _copy(conf["batK"], _batK);
+
             // Clock
             _copy(conf["clock"]["format"], clock._format);
             _copy(conf["clock"]["ntp"], clock._ntp);
@@ -89,8 +93,6 @@ void Config::readConfig(void) {
             _copy(conf["sensors"]["bmp180"]["p"], sensors.bmp180._presCorr);
             _copy(conf["sensors"]["sht21"]["t"], sensors.sht21._tempCorr);
             _copy(conf["sensors"]["sht21"]["h"], sensors.sht21._humCorr);
-            _copy(conf["sensors"]["dht22"]["t"], sensors.dht22._tempCorr);
-            _copy(conf["sensors"]["dht22"]["h"], sensors.dht22._humCorr);
             _copy(conf["sensors"]["ds18b20"]["t"], sensors.ds18b20._tempCorr);
             _copy(conf["sensors"]["max44009"]["l"], sensors.max44009._lightCorr);
             _copy(conf["sensors"]["bh1750"]["l"], sensors.bh1750._lightCorr);

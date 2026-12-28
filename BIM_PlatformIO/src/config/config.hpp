@@ -19,8 +19,10 @@ class Config {
     private:
         Config() {}
 
-        char _lang[3] = "en"; // Localization
+        char _lang[3] = "en";
         uint8_t _units_pres = 0;
+        uint16_t _sleep = 0;
+	    float _batK = 128.0;
 
         template <size_t N>
         inline void _copy(JsonVariant from, char (&to)[N]) {
@@ -47,6 +49,9 @@ class Config {
 
         String lang();
         uint8_t units_pres();
+        uint16_t sleep();
+	    float batK();
+
         void readConfig(void);
         void set_lang(const String& lng);
 

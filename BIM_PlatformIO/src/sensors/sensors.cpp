@@ -1,5 +1,7 @@
 #include <Arduino.h>
+
 #include "./sensors.hpp"
+#include "../config/config.hpp"
 #include "../globals.hpp"
 #include "../pinout.hpp"
 
@@ -8,20 +10,18 @@
  */
 void Sensors::init(void) {
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
-    _DS18B20Init();
-    _DHT22Init();
     _BME280Init();
     _BMP180Init();
     _SHT21Init();
     _MAX44009Init();
     _BH1750Init();
+    _DS18B20Init();
     Serial.println(SEPARATOR);
     Serial.println("Sensors initialization");
     Serial.printf("%s %s%s\r\n", "DS18B20:  ", _ds18b20_det ? "" : "NOT ", "Detected");
     Serial.printf("%s %s%s\r\n", "BME280:   ", _bme280_det ? "" : "NOT ", "Detected");
     Serial.printf("%s %s%s\r\n", "BMP180:   ", _bmp180_det ? "" : "NOT ", "Detected");
     Serial.printf("%s %s%s\r\n", "SHT21:    ", _sht21_det ? "" : "NOT ", "Detected");
-    Serial.printf("%s %s%s\r\n", "DHT22:    ", _dht22_det ? "" : "NOT ", "Detected");
     Serial.printf("%s %s%s\r\n", "MAX44009: ", _max44009_det ? "" : "NOT ", "Detected");
     Serial.printf("%s %s%s\r\n", "BH1750:   ", _bh1750_det ? "" : "NOT ", "Detected");
 }
@@ -33,8 +33,8 @@ void Sensors::readTHP(void) {
     _BME280Read();
     _BMP180Read();
     _SHT21Read();
-    _DHT22Read();
     _DS18B20Read();
+    if(config.sleep() > 0) _BatteryRead();
 }
 
 /**
@@ -44,6 +44,17 @@ void Sensors::readL(void) {
     _MAX44009Read();
     _BH1750Read();
     _AnalogRead();
+}
+
+void Sensors::sleep(void) {
+    if(_bme280_det) {
+        bme.setSampling(Adafruit_BME280::MODE_SLEEP);
+    }
+    if(_bh1750_det) {
+        Wire.beginTransmission(0x23);
+        Wire.write(0x00); // BH1750 Power Down
+        Wire.endTransmission();
+    }
 }
 
 /*

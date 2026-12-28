@@ -6,11 +6,11 @@
 #include "./bme280.hpp"
 #include "./bmp180.hpp"
 #include "./sht21.hpp"
-#include "./dht22.hpp"
 #include "./ds18b20.hpp"
 #include "./max44009.hpp"
 #include "./bh1750.hpp"
 #include "./analog.hpp"
+#include "./battery.hpp"
 #include "./thingspeak.hpp"
 #include "./weather.hpp"
 #include "./fs.hpp"
@@ -41,11 +41,11 @@ struct State {
         BME280State bme280;
         BMP180State bmp180;
         SHT21State sht21;
-        DHT22State dht22;
         DS18B20State ds18b20;
         MAX44009State max44009;
         BH1750State bh1750;
         AnalogState analog;
+        BatteryState battery;
         ThingState thing;
         WeatherState weather;
         FilesystemState filesystem;
@@ -57,11 +57,11 @@ struct State {
             bme280.toJson(root);
             bmp180.toJson(root);
             sht21.toJson(root);
-            dht22.toJson(root);
             ds18b20.toJson(root);
             max44009.toJson(root);
             bh1750.toJson(root);
             analog.toJson(root);
+            battery.toJson(root);
             thing.toJson(root);
             weather.toJson(root);
             filesystem.toJson(root);

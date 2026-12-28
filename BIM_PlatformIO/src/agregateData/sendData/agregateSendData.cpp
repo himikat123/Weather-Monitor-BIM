@@ -15,17 +15,13 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type) {
             float t = weather.get_currentTemp();
             float h = weather.get_currentHum();
             float p = weather.get_currentPres();
-            float ws = weather.get_currentWindSpeed();
-            int wd = weather.get_currentWindDir();
             float ah = sensors.absoluteHum(t, h);
             float dp = sensors.dewPoint(t, h);
-            if(type == WEATHER_TEMP and validate.temp(t)) data = t;
-            if(type == WEATHER_HUM and validate.hum(h)) data = h;
-            if(type == WEATHER_PRES and validate.presANY(p)) data = p;
-            if(type == WEATHER_WIND_SPEED and validate.windSpeed(ws)) data = ws;
-            if(type == WEATHER_WIND_DIR and validate.windDir(wd)) data = wd;
-            if(type == WEATHER_ABS_HUM and validate.absoluteHum(ah)) data = ah;
-            if(type == WEATHER_DEW_POINT and validate.dewPoint(dp, t)) data = dp;
+            if(type == WEATHER_TEMP && validate.temp(t)) data = t;
+            if(type == WEATHER_HUM && validate.hum(h)) data = h;
+            if(type == WEATHER_PRES && validate.presANY(p)) data = p;
+            if(type == WEATHER_ABS_HUM && validate.absoluteHum(ah)) data = ah;
+            if(type == WEATHER_DEW_POINT && validate.dewPoint(dp, t)) data = dp;
         }; break;
         case BME280_SOURCE: { // BME280
             float t = sensors.get_bme280_temp();
@@ -33,37 +29,27 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type) {
             float p = sensors.get_bme280_pres();
             float ah = sensors.absoluteHum(t, h);
             float dp = sensors.dewPoint(t, h);
-            if(type == BME280_TEMP and validate.temp(t)) data = t;
-            if(type == BME280_HUM and validate.hum(h)) data = h;
-            if(type == BME280_PRES and validate.presANY(p)) data = p;
-            if(type == BME280_ABS_HUM and validate.absoluteHum(ah)) data = ah;
-            if(type == BME280_DEW_POINT and validate.dewPoint(dp, t)) data = dp;
+            if(type == BME280_TEMP && validate.temp(t)) data = t;
+            if(type == BME280_HUM && validate.hum(h)) data = h;
+            if(type == BME280_PRES && validate.presANY(p)) data = p;
+            if(type == BME280_ABS_HUM && validate.absoluteHum(ah)) data = ah;
+            if(type == BME280_DEW_POINT && validate.dewPoint(dp, t)) data = dp;
         }; break;
         case BMP180_SOURCE: { // BMP180
             float t = sensors.get_bmp180_temp();
             float p = sensors.get_bmp180_pres();
-            if(type == BMP180_TEMP and validate.temp(t)) data = t;
-            if(type == BMP180_PRES and validate.presANY(p)) data = p;
+            if(type == BMP180_TEMP && validate.temp(t)) data = t;
+            if(type == BMP180_PRES && validate.presANY(p)) data = p;
         }; break;
         case SHT21_SOURCE: { // SHT21
             float t = sensors.get_sht21_temp();
             float h = sensors.get_sht21_hum();
             float ah = sensors.absoluteHum(t, h);
             float dp = sensors.dewPoint(t, h);
-            if(type == SHT21_TEMP and validate.temp(t)) data = t;
-            if(type == SHT21_HUM and validate.hum(h)) data = h;
-            if(type == SHT21_ABS_HUM and validate.absoluteHum(ah)) data = ah;
-            if(type == SHT21_DEW_POINT and validate.dewPoint(dp, t)) data = dp;
-        }; break;
-        case DHT22_SOURCE: { // DHT22
-            float t = sensors.get_dht22_temp();
-            float h = sensors.get_dht22_hum();
-            float ah = sensors.absoluteHum(t, h);
-            float dp = sensors.dewPoint(t, h);
-            if(type == DHT22_TEMP and validate.temp(t)) data = t;
-            if(type == DHT22_HUM and validate.hum(h)) data = h;
-            if(type == DHT22_ABS_HUM and validate.absoluteHum(ah)) data = ah;
-            if(type == DHT22_DEW_POINT and validate.dewPoint(dp, t)) data = dp;
+            if(type == SHT21_TEMP && validate.temp(t)) data = t;
+            if(type == SHT21_HUM && validate.hum(h)) data = h;
+            if(type == SHT21_ABS_HUM && validate.absoluteHum(ah)) data = ah;
+            if(type == SHT21_DEW_POINT && validate.dewPoint(dp, t)) data = dp;
         }; break;
         case DS18B20_SOURCE: { // DS18B20
             float t = sensors.get_ds18b20_temp();
@@ -77,13 +63,17 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type) {
             float l = sensors.get_bh1750_light();
             if(validate.light(l)) data = l;
         }; break;
-        case ANALOG_SOURCE: { // Ananlog input
-            float a = sensors.get_analog_voltage();
-            if(validate.volt(a)) data = a;
+        case BATTERY_SOURCE: { // Battery
+            float v = sensors.get_analog_voltage();
+            //int p = sensors.get_battery_percentage();
+            //int b = sensors.get_battery_bars(); 
+            if(type == BATTERY_VOLTAGE && validate.volt(v)) data = v;
+            //if(type == BATTERY_PERCENTAGE && validate.batPercent(p)) data = p;
+            //if(type == BATTERY_BARS && validate.batLvl(b)) data = b;
         }; break;
-        // case ESP8266_RUNTIME: { // Runtime
-        //     data = millis();
-        // }; break;
+        case ESP8266_SOURCE: { // Runtime
+            data = millis() / 1000UL;
+        }; break;
         default: ; break; 
     }
 
