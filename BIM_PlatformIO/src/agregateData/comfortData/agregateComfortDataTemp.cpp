@@ -25,9 +25,6 @@ float AgregateComfortData::temp() {
         case SHT21_TEMP: 
             temp = sensors.get_sht21_temp(); 
             break;
-        case DHT22_TEMP: 
-            temp = sensors.get_dht22_temp(); 
-            break;
         case DS18B20_TEMP: 
             temp = sensors.get_ds18b20_temp(); 
             break;

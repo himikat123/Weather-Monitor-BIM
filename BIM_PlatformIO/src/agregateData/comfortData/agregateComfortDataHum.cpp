@@ -22,9 +22,6 @@ float AgregateComfortData::hum() {
         case SHT21_HUM: 
             hum = sensors.get_sht21_hum(); 
             break;
-        case DHT22_HUM: 
-            hum = sensors.get_dht22_hum(); 
-            break;
         default: ; break;
     }
     return hum;

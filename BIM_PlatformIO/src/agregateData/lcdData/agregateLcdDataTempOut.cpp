@@ -25,9 +25,6 @@ float AgregateLcdData::tempOut() {
         case SHT21_TEMP_OUT: { /* temperature from SHT21 */
             temp = sensors.get_sht21_temp();
         }; break;
-        case DHT22_TEMP_OUT: { /* temperature from DHT22 */
-            temp = sensors.get_dht22_temp();
-        }; break;
         case DS18B20_TEMP_OUT: { /* temperature from DS18B20 */
             temp = sensors.get_ds18b20_temp();
         }; break;

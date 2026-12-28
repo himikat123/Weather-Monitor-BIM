@@ -22,9 +22,6 @@ float AgregateLcdData::humOut() {
         case SHT21_HUM_OUT: { /* humidity from SHT21 */
             hum = sensors.get_sht21_hum();
         }; break;
-        case DHT22_HUM_OUT: { /* humidity from DHT22 */
-            hum = sensors.get_dht22_hum();
-        }; break;
         default: ; break;
     }
     return hum;

@@ -55,7 +55,6 @@ struct SensorsStruct {
         TempHumPres bme280;
         TempPres bmp180;
         TempHum sht21;
-        TempHum dht22;
         Temp ds18b20;
         Light max44009;
         Light bh1750;
