@@ -12,9 +12,9 @@ void Display::_showBatteryLevel() {
         if(validate.batLvl(bat)) {
             char path[24];
             snprintf(path, sizeof(path), "/img/bat/bat%d.jpg", bat);
-            _showImg(258, 2, path);
+            _showImg(258, 4, path);
         }
-        else tft.fillRect(258, 2, 32, 21, BG_COLOR);
+        else tft.fillRect(258, 4, 32, 21, BG_COLOR);
         _prevBatLevel = bat;
     }
 }

@@ -35,11 +35,12 @@ class Display {
 
     public:
         void init(void);
-        void refresh(unsigned int bright);
         void refresh(void);
         void clockPoints(void);
         void brightness(unsigned int bright);
         void setNetworkState(bool isApMode, int rssi);
+        void setBrightReduc();
+        void sleep();
 
     private:
         static Display* _instance;
@@ -47,6 +48,7 @@ class Display {
 
         bool _forced = true;
         int _loadedFont = 0;
+        bool _brightReduc = false;
         int _prevTempColor = 0;
         bool _prevClockPoints = false;
         int _prevWeekday = 10;
@@ -101,4 +103,5 @@ class Display {
         void _showWindSpeed();
         void _showWindDirection();
         void _showIPaddress();
+        unsigned int _getBrightness();
 };

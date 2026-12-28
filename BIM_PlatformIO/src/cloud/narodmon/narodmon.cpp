@@ -10,6 +10,8 @@
  * Send data to narodmon
  */
 void Narodmon::send() {
+    Serial.println(SEPARATOR);
+    Serial.println("Send data to narodmon.ru... ");
     if(config.cloud.narodmonSend.lat()[0] == '\0' || config.cloud.narodmonSend.lon()[0] == '\0') {
         Serial.println("No coordinates");
         return;

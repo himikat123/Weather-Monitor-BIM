@@ -6,7 +6,7 @@
 
 void Display::_showWeekday() {
     if(_prevWeekday != weekday() || _forced) {
-        _printText(146, 6, 40, 20, lang.weekdayShortName(weekday()), FONT_21, LEFT, CLOCK_COLOR);
+        _printText(146, 6, 30, 20, lang.weekdayShortName(weekday()), FONT_21, LEFT, CLOCK_COLOR);
     }
 }
 

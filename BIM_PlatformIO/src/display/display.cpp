@@ -47,9 +47,11 @@ void Display::init(void) {
 
 /**
  * Display refresh
- * @param bright - display backlight brightness (0..100%)
  */
-void Display::refresh(unsigned int bright) {
+void Display::refresh() {
+    unsigned int bright = _getBrightness();
+    if(_brightReduc) bright = (unsigned int)round(bright / 2);
+    if(bright < 1) bright = 1;
     if(_prevBright != bright) {
         unsigned int br = (bright > 100) ? 100 : bright;
         float r = 100.0f * log10(2.0f) / log10(255.0f);
@@ -58,8 +60,8 @@ void Display::refresh(unsigned int bright) {
     }
 
     _showTime();
-    clockPoints();
     _showWeekday();
+    _showVoltageOrPercentage();
     _showBatteryLevel();
     _showAntenna();
     _showComfort();
@@ -82,13 +84,6 @@ void Display::refresh(unsigned int bright) {
 }
 
 /**
- * Display refresh
- */
-void Display::refresh() {
-    refresh(_prevBright);
-}
-
-/**
  * Change backlight brightness
  */
 void Display::brightness(unsigned int bright) {
@@ -98,4 +93,14 @@ void Display::brightness(unsigned int bright) {
 void Display::setNetworkState(bool isApMode, int rssi) {
     _isApMode = isApMode;
     _rssi = rssi;
+}
+
+void Display::setBrightReduc() {
+    _brightReduc = true;
+}
+
+void Display::sleep() {
+    analogWrite(TFT_BACKLIGHT, 0);
+    tft.writecommand(0x10);
+    delay(5);
 }

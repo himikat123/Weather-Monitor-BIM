@@ -9,6 +9,8 @@
  * Send data to thingspeak
  */
 void Thingspeak::send() {
+    Serial.println(SEPARATOR);
+    Serial.println("Send data to thingspeak.com... ");
     if(config.cloud.thingspeakSend.wrkey()[0] == '\0') {
         Serial.println("No Write API Key");
         return;

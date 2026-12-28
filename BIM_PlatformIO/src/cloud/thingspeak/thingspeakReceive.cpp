@@ -13,6 +13,9 @@
  * Receive data from thingspeak
  */
 void Thingspeak::receive() {
+    Serial.println(SEPARATOR);
+    Serial.println("Receive data from thingspeak.com... ");
+
     if(config.cloud.thingspeakReceive.channelID()[0] == '\0' || 
        config.cloud.thingspeakReceive.rdkey()[0] == '\0') {
         Serial.println("No Channel ID or Read API Key");
@@ -23,7 +26,6 @@ void Thingspeak::receive() {
     url.reserve(200);
     url = "http://api.thingspeak.com/channels/" + String(config.cloud.thingspeakReceive.channelID());
     url += "/feeds.json?api_key=" + String(config.cloud.thingspeakReceive.rdkey()) + "&results=1";
-
     WiFiClient wifiClient;
     HTTPClient client;
     client.setTimeout(4000);
