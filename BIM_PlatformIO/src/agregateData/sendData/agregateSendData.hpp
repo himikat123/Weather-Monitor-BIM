@@ -10,7 +10,7 @@ class AgregateSendData {
         static constexpr int MAX44009_SOURCE = 6;
         static constexpr int BH1750_SOURCE = 7;
         static constexpr int ESP8266_SOURCE = 8;
-        static constexpr int BATTERY_SOURCE = 9;
+        static constexpr int ANALOG_OR_BATTERY_SOURCE = 9;
 
         static constexpr int WEATHER_TEMP = 0;
         static constexpr int WEATHER_HUM = 1;

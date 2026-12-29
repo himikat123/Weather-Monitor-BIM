@@ -4,6 +4,7 @@
 #include "../../validation/validate.hpp"
 #include "../../globals.hpp"
 #include "../../config/config.hpp"
+#include "../../state/state.hpp"
 #include "../../sensors/sensors.hpp"
 #include "../../weather/weather.hpp"
 #include "../../cloud/thingspeak/thingspeak.hpp"
@@ -63,13 +64,16 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type) {
             float l = sensors.get_bh1750_light();
             if(validate.light(l)) data = l;
         }; break;
-        case BATTERY_SOURCE: { // Battery
-            float v = sensors.get_analog_voltage();
-            //int p = sensors.get_battery_percentage();
-            //int b = sensors.get_battery_bars(); 
-            if(type == BATTERY_VOLTAGE && validate.volt(v)) data = v;
-            //if(type == BATTERY_PERCENTAGE && validate.batPercent(p)) data = p;
-            //if(type == BATTERY_BARS && validate.batLvl(b)) data = b;
+        case ANALOG_OR_BATTERY_SOURCE: { // Analog photoresistor or Battery
+            if(config.sleep() > 0) {
+                float v = state.battery.volt;
+                int p = state.battery.percent;
+                int b = state.battery.level; 
+                if(type == BATTERY_VOLTAGE && validate.volt(v)) data = v;
+                if(type == BATTERY_PERCENTAGE && validate.batPercent(p)) data = p;
+                if(type == BATTERY_BARS && validate.batLvl(b)) data = b;
+            }
+            else data = sensors.get_analog_voltage();
         }; break;
         case ESP8266_SOURCE: { // Runtime
             data = millis() / 1000UL;
