@@ -1,0 +1,34 @@
+#include "agregateLcdData.hpp"
+
+#include "../../globals.hpp"
+#include "../../config/config.hpp"
+#include "../../sensors/sensors.hpp"
+#include "../../weather/weather.hpp"
+#include "../../cloud/thingspeak/thingspeak.hpp"
+
+float AgregateLcdData::tempIn() {
+    float temp = UNDEFINED_FLOAT;
+    switch(config.display.source.tempIn.sens()) {
+        case WEATHER_TEMP_IN: { /* temperature from weather forecast */
+            temp = weather.get_currentTemp();
+        }; break;
+        case THING_TEMP_IN: { /* temperature from thingspeak */
+            if(thingspeak.dataRelevance())
+                temp = thingspeak.get_field(config.display.source.tempIn.thing());
+        }; break;
+        case BME280_TEMP_IN: { /* temperature from BME280 */
+            temp = sensors.get_bme280_temp();
+        }; break;
+        case BMP180_TEMP_IN: { /* temperature from BMP180 */
+            temp = sensors.get_bmp180_temp();
+        }; break;
+        case SHT21_TEMP_IN: { /* temperature from SHT21 */
+            temp = sensors.get_sht21_temp();
+        }; break;
+        case DS18B20_TEMP_IN: { /* temperature from DS18B20 */
+            temp = sensors.get_ds18b20_temp();
+        }; break;
+        default: ; break;
+    }
+    return temp;
+}

@@ -1,0 +1,160 @@
+{
+	"v": "BIM_6.0",
+	"comfort": {
+		"temp": {
+			"source": 0,
+			"thing": 0,
+			"min": 21,
+			"max": 25
+		},
+		"hum": {
+			"source": 0,
+			"thing": 0,
+			"min": 30,
+			"max": 60
+		}
+	},
+	"network": {
+		"ssid": ["", "", ""],
+		"pass": ["", "", ""],
+		"ip": "",
+		"mask": "",
+		"gw": "",
+		"dns1": "",
+		"dns2": "",
+		"type": 0
+	},
+	"accessPoint": {
+		"ssid": "Weather monitor BIM",
+		"pass": "1234567890",
+		"chnl": 1,
+		"ip": "192.168.4.1",
+		"mask": "255.255.255.0"
+	},
+	"weather": {
+		"appid": ["", ""],
+		"city": "",
+		"cityid": 0,
+		"lat": 0,
+		"lon": 0,
+		"provider": 2,
+		"citysearch": 2,
+		"corr": {
+			"t": 0,
+			"h": 0,
+			"p": 0
+		}
+	},
+	"lang": "en",
+	"sleep": 0,
+	"batK": 128.0,
+	"units": {
+        "temp": 0,
+        "pres": 1
+    },
+	"clock": {
+		"format": 2,
+		"ntp": "time.nist.gov",
+		"utc": 0,
+		"dlst": 0,
+		"ntp_period": 15
+	},
+	"display": {
+		"dayTime": "07:00",
+		"nightTime": "21:00",
+		"brightMethod": 3,
+		"brightness": {
+			"day": 100,
+			"night": 50
+		},
+		"lightSensor": 0,
+		"sensitivity": 50,
+		"source": {
+			"tempOut": {
+				"sens": 1,
+				"thing": 0
+			},
+			"humOut": {
+				"sens": 1,
+				"thing": 0
+			},
+			"presOut": {
+				"sens": 1,
+				"thing": 0
+			},
+			"tempIn": {
+				"sens": 1,
+				"thing": 0
+			},
+			"humIn": {
+				"sens": 1,
+				"thing": 0
+			},
+			"volt": {
+				"sens": 0,
+				"thing": 0,
+				"thingType": 0
+			},
+			"bat": {
+				"sens": 0,
+				"thing": 0
+			},
+			"descr": 1
+		},
+		"model": [2]
+	},
+	"sensors": {
+		"bme280": {
+			"t": 0,
+			"h": 0,
+			"p": 0
+		},
+		"bmp180": {
+			"t": 0,
+			"p": 0
+		},
+		"sht21": {
+			"t": 0,
+			"h": 0
+		},
+		"ds18b20": {
+			"t": 0
+		},
+		"max44009": {
+			"l": 0
+		},
+		"bh1750": {
+			"l": 0
+		},
+		"analog": {
+			"v": 0
+		}
+	},
+	"thingspeakSend": {
+		"period": 0,
+		"channelID": "",
+		"wrkey": "",
+		"rdkey": "",
+		"fields": [0, 0, 0, 0, 0, 0, 0, 0],
+		"types": [0, 0, 0, 0, 0, 0, 0, 0]
+	},
+	"thingspeakReceive": {
+		"period": 0,
+		"channelID": "",
+		"rdkey": "",
+		"expire": 20
+	},
+	"narodmonSend": {
+		"period": 0,
+		"lat": "",
+		"lon": "",
+		"name": "bim",
+		"sensors": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		"types": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+		"metrics": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+	},
+	"account": {
+		"name": "admin",
+		"required": 0
+	}
+}

@@ -1,0 +1,18 @@
+#pragma once
+
+#include <ArduinoJson.h> // v7.0.3 https://arduinojson.org/?utm_source=meta&utm_medium=library.properties
+
+struct ThingState {
+    time_t time = 0;
+    float data[8] = { -40400.0, -40400.0, -40400.0, -40400.0, -40400.0, -40400.0, -40400.0, -40400.0 };
+    bool updated = false;
+
+    void toJson(JsonObject obj) const {
+        JsonObject o = obj["thing"].to<JsonObject>();
+        o["time"] = time;
+        JsonArray a = o["data"].to<JsonArray>();
+        for(int i = 0; i < 8; i++) {
+            a.add(data[i]);
+        }
+    }
+};
